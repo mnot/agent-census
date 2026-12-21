@@ -13,7 +13,7 @@ hold an ``[[agent]]`` array of tables, each with a ``ua_substring`` and optional
 
 from __future__ import annotations
 
-import sys
+import tomllib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date
@@ -24,11 +24,6 @@ from typing import Any
 
 from .errors import ConfigError
 from .iprange import KNOWN_FORMATS
-
-if sys.version_info >= (3, 11):
-    import tomllib
-else:  # Python 3.10 has no stdlib tomllib.
-    import tomli as tomllib
 
 
 def _is_str_list(value: object) -> bool:

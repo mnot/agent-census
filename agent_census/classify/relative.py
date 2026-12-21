@@ -27,7 +27,7 @@ noisy for some kind. The unbounded magnitudes calibrate as ``p95(log) x margin``
 from __future__ import annotations
 
 import math
-import sys
+import tomllib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from functools import lru_cache
@@ -36,12 +36,6 @@ from importlib.resources import files
 from ..errors import ConfigError
 from ..model import ClientFeatures, ClientProfile, Kind
 from .tags import BROWSER_COLOAD_MIN, BROWSER_FOLLOW_MIN
-
-if sys.version_info >= (3, 11):
-    import tomllib
-else:  # Python 3.10 has no stdlib tomllib.
-    import tomli as tomllib
-
 
 # The metrics the framework can tag, each mapped to the tag it emits. A metric only
 # fires when a kind's config lists it.

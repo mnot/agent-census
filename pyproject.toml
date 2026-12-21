@@ -6,7 +6,7 @@ authors = [
 ]
 description = "Characterize the clients hitting a web site by analyzing its access logs."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE.md"]
 classifiers = [
@@ -14,7 +14,6 @@ classifiers = [
     "Development Status :: 4 - Beta"
 ]
 dependencies = [
-    'tomli; python_version < "3.11"',
     # Reads MaxMind-format ASN databases for logs that don't carry an AS number.
     # The reader is bundled; the .mmdb file is BYO (MaxMind's licence forbids us
     # redistributing GeoLite2, and it goes stale).
@@ -27,7 +26,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["mypy", "black", "isort", "pylint", "pytest", "pytest-md", "validate-pyproject", "build", "tomli"]
+dev = ["mypy", "black", "isort", "pylint", "pytest", "pytest-md", "validate-pyproject", "build"]
 
 [project.urls]
 homepage = "https://github.com/mnot/agent-census"

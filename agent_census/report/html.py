@@ -455,6 +455,11 @@ def _client_cell(profile: ClientProfile, flag: str = "", slug: str = "") -> str:
     )
 
 
+def _weight_attr(clients: int, requests: int) -> str:
+    """What a filterable row contributes to its kind headline's match counts."""
+    return f' data-clients="{clients}" data-reqs="{requests}"'
+
+
 def _client_row(
     profile: ClientProfile,
     *,
@@ -481,6 +486,7 @@ def _client_row(
         ).lower()
         attrs = (
             f' class="frow" data-filter="{_esc(haystack)}"{_netcol_attr([profile], net_col or {})}'
+            f"{_weight_attr(1, profile.features.request_count)}"
         )
     return (
         f"<tr{attrs}>{_client_cell(profile, flag, slug)}"
@@ -580,6 +586,7 @@ def _folded_tbody(
         row_attrs = (
             f"class='asum frow' data-filter=\"{_esc(haystack)}\""
             f"{_netcol_attr([profile], net_col or {})}"
+            f"{_weight_attr(1, profile.features.request_count)}"
         )
     else:
         row_attrs = "class='asum'"
@@ -695,6 +702,7 @@ def _actor_tbody(
         row_attrs = (
             f"class='asum frow' data-filter=\"{_esc(haystack)}\""
             f"{_netcol_attr(list(actor.members), net_col)}"
+            f"{_weight_attr(len(actor.members), actor.requests)}"
         )
     raw = full_ua(actor.lead)
     ua_title = f' title="{_esc(raw)}"' if raw else ""
@@ -737,7 +745,17 @@ def _kind_section(
     flags = flags or CountryFlags()
     net_col = net_col or {}
     actors = group_actors(group)
-    footprint = f"{count(rollup.clients, 'client')} · {count(rollup.requests, 'request')}"
+    # Only the highest-volume actors are rendered (and so searchable); rollup.clients
+    # is the exact total. While a text/network filter is on, the page script rewrites
+    # the footprint to "matched of total", from the rows' data-clients / data-reqs.
+    represented = sum(len(a.members) for a in actors[:_EXPAND_LIMIT])
+    remaining = rollup.clients - represented
+    partial = ' data-partial="1"' if remaining > 0 else ""
+    footprint = (
+        f'<span class="footprint" data-clients="{rollup.clients}" '
+        f'data-reqs="{rollup.requests}"{partial}>'
+        f"{count(rollup.clients, 'client')} · {count(rollup.requests, 'request')}</span>"
+    )
     title = f"{_kind_badge(kind)} {footprint}"
     parts = [
         # Heading + blurb in one box so they stick together at the top while the
@@ -785,9 +803,6 @@ def _kind_section(
             f"{extra_rows}</table></div>"
             "</details>"
         )
-    # rollup.clients is the exact total; only the highest-volume ones are detailed.
-    represented = sum(len(a.members) for a in actors[:_EXPAND_LIMIT])
-    remaining = rollup.clients - represented
     if remaining > 0:
         parts.append(
             f'<p class="muted">…and {remaining:,} more — '

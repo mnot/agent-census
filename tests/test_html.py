@@ -102,6 +102,11 @@ def test_kind_section_disclosure_and_filter(tmp_path: Path) -> None:
     assert 'id="nomatch"' in html  # the no-match empty state the filter script fills
     # …and every detailed client row is filterable: 5 shown + 3 in the disclosure.
     assert html.count('class="frow"') == 8
+    # The kind headline carries its totals, and every filterable row its own weight,
+    # so the filter script can show "matched of total" while a search is active.
+    assert '<span class="footprint" data-clients="8" data-reqs="8">8 clients · 8 requests</span>' in html
+    assert html.count(' data-clients="1" data-reqs="1"') == 8
+    assert 'data-partial="1"' not in html  # every client is listed, so counts are exact
 
 
 def test_report_html_escapes_user_agent() -> None:

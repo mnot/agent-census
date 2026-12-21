@@ -721,6 +721,27 @@ function anyFilterOn(query) {
   return query.length > 0 || activeNet !== null || activeKind !== null;
 }
 
+function num(n) { return n.toLocaleString('en-US'); }
+function plural(n, noun) { return num(n) + ' ' + noun + (n === 1 ? '' : 's'); }
+// Rewrite a section's headline footprint from its surviving rows. Only the listed
+// (highest-volume) clients are searchable: with unlisted ones, the match is a floor.
+function setFootprint(sec, filtered) {
+  var fp = sec.querySelector('.footprint');
+  if (!fp) return;
+  if (fp.getAttribute('data-full') === null) fp.setAttribute('data-full', fp.textContent);
+  fp.removeAttribute('title');
+  if (!filtered) { fp.textContent = fp.getAttribute('data-full'); return; }
+  var rows = sec.querySelectorAll('tr.frow:not([style*="none"])'), c = 0, r = 0;
+  for (var i = 0; i < rows.length; i++) {
+    c += +rows[i].getAttribute('data-clients');
+    r += +rows[i].getAttribute('data-reqs');
+  }
+  fp.textContent = num(c) + ' of ' + plural(+fp.getAttribute('data-clients'), 'client') +
+    ' \\u00b7 ' + num(r) + ' of ' + plural(+fp.getAttribute('data-reqs'), 'request');
+  if (fp.hasAttribute('data-partial'))
+    fp.title = 'Only the clients listed below are searched; the rest of this kind are not counted.';
+}
+
 function applyFilters() {
   var input = document.querySelector('input.filter');
   var query = input ? input.value.trim().toLowerCase() : '';
@@ -758,6 +779,10 @@ function applyFilters() {
     var liveD = details[e].querySelectorAll('tr.frow:not([style*="none"])');
     details[e].style.display = (!on || liveD.length) ? '' : 'none';
   }
+  // Row-level filters (text, network) turn each kind headline into "matched of
+  // total". A kind-only pick matches the whole kind, so it keeps the plain footprint.
+  var rowFilter = query.length > 0 || activeNet !== null;
+  for (var f = 0; f < sections.length; f++) setFootprint(sections[f], rowFilter);
   // When the filters hide every client, say so -- otherwise the client area just
   // collapses to nothing and the reader can't tell a narrow query from a bug.
   var msg = document.getElementById('nomatch');

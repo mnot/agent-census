@@ -10,6 +10,9 @@ instead (see the media query),
 so the pinning and live tally switch off there.
 """
 
+# Embedded CSS/JS payloads: line length here is the payload's, not Python's.
+# ruff: noqa: E501
+
 from __future__ import annotations
 
 NET_SCRIPT = """

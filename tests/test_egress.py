@@ -30,13 +30,13 @@ def test_lookup_uses_remote_ranges_only_when_enabled(monkeypatch: pytest.MonkeyP
     try:
         assert egress.lookup("203.0.113.9") is None  # offline by default
         iprange.enable_remote()
-        egress._networks.cache_clear()  # pylint: disable=protected-access
+        egress._networks.cache_clear()
         egress.lookup.cache_clear()
         found = egress.lookup("203.0.113.9")
         assert found is not None and found.name == "iCloud Private Relay"
     finally:
-        iprange._remote["enabled"] = False  # pylint: disable=protected-access
-        egress._networks.cache_clear()  # pylint: disable=protected-access
+        iprange._remote["enabled"] = False
+        egress._networks.cache_clear()
         egress.lookup.cache_clear()
 
 

@@ -30,7 +30,7 @@ with any change you make.
 
 We use [isort](https://pypi.org/project/isort/) and [black](https://pypi.org/project/black/) for Python formatting, which can be run with `make tidy`.
 
-All Python functions and methods need to have type annotations. See `.pylintrc` and `mypy.ini` for specific pylint and mypy settings.
+All Python functions and methods need to have type annotations. See `ruff.toml` and `pyrefly.toml` for specific ruff and pyrefly settings.
 
 
 ## Setting up a Development Environment
@@ -43,8 +43,8 @@ Helpful make targets include:
 
 * `make shell` - start a shell in the Python virtual environment
 * `make python` - start an interactive Python interpreter in the virtual environment
-* `make lint` - run pylint
-* `make typecheck` - run mypy to check Python types
+* `make lint` - run ruff
+* `make typecheck` - run pyrefly to check Python types
 * `make tidy` - format Python source
 * `make test` - run the tests
 

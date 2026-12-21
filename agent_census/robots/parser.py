@@ -56,7 +56,9 @@ def _parse_groups(text: str) -> list[_Group]:
         nonlocal agents, rules, started_rules
         if agents:
             groups.append((agents, rules))
-        agents, rules, started_rules = [], [], False
+        agents = []
+        rules = []
+        started_rules = False
 
     for raw in text.splitlines():
         line = raw.split("#", 1)[0].strip()

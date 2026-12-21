@@ -527,8 +527,7 @@ class BotVerifier:
         results: dict[ClientId, BotVerification] = {}
         with ThreadPoolExecutor(max_workers=min(self._max_workers, len(work))) as pool:
             futures = {pool.submit(self.verify, ip, ua): (ip, ua) for ip, ua in work}
-            for future in futures:
-                ip, ua = futures[future]
+            for future, (ip, ua) in futures.items():
                 verification = future.result()
                 for client_id in work[(ip, ua)]:
                     results[client_id] = verification

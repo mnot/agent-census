@@ -101,7 +101,7 @@ class CountryResolver:
         return CountryHit(
             iso_code=code if isinstance(code, str) and code else None,
             name=name if isinstance(name, str) and name else None,
-            suppressed=bool(suppressed),
+            suppressed=suppressed,
         )
 
     def close(self) -> None:
@@ -156,7 +156,7 @@ def _db_type(path: Path) -> str | None:
     except (OSError, ValueError):
         return None
     try:
-        return str(reader.metadata().database_type)
+        return reader.metadata().database_type
     except (AttributeError, ValueError):
         return None
     finally:

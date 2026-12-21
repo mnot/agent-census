@@ -578,7 +578,7 @@ def audit_file(client: _Client, use_pdb: bool, verbose: bool) -> int:
     return 0
 
 
-def _audit_section(  # pylint: disable=too-many-locals
+def _audit_section(
     client: _Client,
     title: str,
     entries: list[tuple[str, tuple[int, ...]]],

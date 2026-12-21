@@ -446,8 +446,8 @@ def test_high_volume_timing_is_bounded_but_accurate() -> None:
         acc.add(entry("/p", offset=10 * i))
     feats = acc.finalize()
 
-    assert acc._iat_hist is not None  # pylint: disable=protected-access
-    assert acc._iat_buf is None  # pylint: disable=protected-access
+    assert acc._iat_hist is not None
+    assert acc._iat_buf is None
     assert feats.inter_arrival_min == 10.0
     assert feats.inter_arrival_mean == pytest.approx(10.0)
     assert feats.rate_regularity == pytest.approx(0.0, abs=1e-9)

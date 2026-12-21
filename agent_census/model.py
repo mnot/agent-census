@@ -122,7 +122,7 @@ class ClientId:
 
 
 @dataclass(frozen=True, slots=True)
-class ClientFeatures:  # pylint: disable=too-many-instance-attributes
+class ClientFeatures:
     """Pure descriptive metrics for one client — no judgments.
 
     Classifiers consume only this struct (plus their own static data lists), so

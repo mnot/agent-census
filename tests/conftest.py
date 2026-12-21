@@ -14,8 +14,8 @@ from agent_census import dataload, egress, hosting, iprange, uas
 _AGENT_CACHES = (
     dataload.load_asn_agents,
     dataload.load_asn_range_feeds,
-    uas._asn_index,  # pylint: disable=protected-access
-    hosting._asn_feed_indexes,  # pylint: disable=protected-access
+    uas._asn_index,
+    hosting._asn_feed_indexes,
     hosting.asn_for_ip,
 )
 
@@ -42,18 +42,18 @@ def _reset_range_state(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Non
             os.environ.pop(key, None)
         else:
             os.environ[key] = value
-    iprange._remote["enabled"] = False  # pylint: disable=protected-access
-    iprange._warned.clear()  # pylint: disable=protected-access
-    hosting._provider_indexes.cache_clear()  # pylint: disable=protected-access
-    hosting._asn_providers.cache_clear()  # pylint: disable=protected-access
-    hosting._asn_feed_indexes.cache_clear()  # pylint: disable=protected-access
+    iprange._remote["enabled"] = False
+    iprange._warned.clear()
+    hosting._provider_indexes.cache_clear()
+    hosting._asn_providers.cache_clear()
+    hosting._asn_feed_indexes.cache_clear()
     hosting.datacenter_provider.cache_clear()
     hosting.asn_for_ip.cache_clear()
     hosting.is_datacenter_ip.cache_clear()
     hosting.datacenter_subnet.cache_clear()
     hosting.subnet_of.cache_clear()
-    egress._networks.cache_clear()  # pylint: disable=protected-access
-    egress._asn_networks.cache_clear()  # pylint: disable=protected-access
+    egress._networks.cache_clear()
+    egress._asn_networks.cache_clear()
     egress.lookup.cache_clear()
 
 
@@ -79,7 +79,7 @@ def synthetic_asn_crawler(monkeypatch: pytest.MonkeyPatch) -> Iterator[SimpleNam
         "ranges_url": crawler.url,
         "format": "ripestat",
     }
-    real_agents = dataload._agents  # pylint: disable=protected-access
+    real_agents = dataload._agents
     monkeypatch.setattr(
         dataload,
         "_agents",

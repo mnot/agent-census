@@ -50,7 +50,6 @@ class _Builder:
     that overlap is the point, so the similarity check is silenced here.
     """
 
-    # pylint: disable=duplicate-code
     remote_host: str | None = None
     remote_logname: str | None = None
     remote_user: str | None = None
@@ -190,7 +189,7 @@ def _set_bytes_clf(builder: _Builder, value: str) -> None:
 
 
 def _set_secs(builder: _Builder, value: str) -> None:
-    builder.response_usec = None if value == "-" else int(round(float(value) * 1_000_000))
+    builder.response_usec = None if value == "-" else round(float(value) * 1_000_000)
 
 
 def _set_request(builder: _Builder, value: str) -> None:

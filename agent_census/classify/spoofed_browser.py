@@ -20,6 +20,8 @@ data/tuning/shared.toml.
 
 from __future__ import annotations
 
+from typing import override
+
 from .. import uas
 from ..dataload import load_shared_tuning, load_tuning
 from ..errors import ConfigError
@@ -69,6 +71,7 @@ class SpoofedBrowserClassifier(Classifier):
         # classifier independently testable; the combiner runs evaluate_in_context.
         return self._evaluate(features, ClassifyContext())
 
+    @override
     def evaluate_in_context(
         self, features: ClientFeatures, context: ClassifyContext
     ) -> list[Signal]:

@@ -192,7 +192,7 @@ def _compile_tokens(tokens: list[Directive | str]) -> tuple[str, list[tuple[str,
             setters.append((group, token.setter))
     if not unit_starts:
         return "".join(parts), setters
-    bounds = zip(unit_starts, unit_starts[1:] + [len(parts)])
+    bounds = zip(unit_starts, unit_starts[1:] + [len(parts)], strict=True)
     units = ["".join(parts[start:end]) for start, end in bounds]
     tail = ""
     for unit in reversed(units):  # nest: head (?:u0 (?:u1 …)? )?

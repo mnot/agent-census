@@ -308,7 +308,7 @@ def _merge_sample(left: list[str] | None, right: list[str] | None) -> list[str] 
     return merged
 
 
-class FeatureAccumulator:  # pylint: disable=too-many-instance-attributes
+class FeatureAccumulator:
     """Folds a client's entries into feature metrics without retaining them.
 
     Real logs have a long tail of one-off clients, so the per-instance cost has
@@ -770,15 +770,14 @@ class FeatureAccumulator:  # pylint: disable=too-many-instance-attributes
         self.distinct_targets = _merge_sets(self.distinct_targets, other.distinct_targets)
         self.vuln_sample = _merge_sample(self.vuln_sample, other.vuln_sample)
         self.disallowed_sample = _merge_sample(self.disallowed_sample, other.disallowed_sample)
-        if self._trace is not None and other._trace:  # pylint: disable=protected-access
+        if self._trace is not None and other._trace:
             room = self._trace_cap - len(self._trace)
             if room > 0:
-                self._trace.extend(other._trace[:room])  # pylint: disable=protected-access
+                self._trace.extend(other._trace[:room])
         self._merge_timing(other)
 
     def _merge_timing(self, other: FeatureAccumulator) -> None:
         # Combines a sibling accumulator's internals.
-        # pylint: disable=protected-access
         self._iat_count += other._iat_count
         self._iat_sum += other._iat_sum
         self._iat_sumsq += other._iat_sumsq

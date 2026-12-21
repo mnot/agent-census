@@ -121,8 +121,7 @@ def _fetch(url: str) -> tuple[int | None, str | None, bytes | None, str | None]:
         OSError,
         ValueError,
         http.client.HTTPException,
-        UnicodeError,
-    ) as exc:
+    ) as exc:  # UnicodeError is a ValueError
         return (
             None,
             None,

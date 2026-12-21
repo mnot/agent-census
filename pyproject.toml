@@ -26,7 +26,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["mypy", "black", "isort", "pylint", "pytest", "pytest-md", "validate-pyproject", "build"]
+dev = ["pyrefly", "black", "isort", "ruff", "pytest", "pytest-md", "validate-pyproject", "build"]
 
 [project.urls]
 homepage = "https://github.com/mnot/agent-census"
@@ -65,9 +65,9 @@ agent_census = [
 ]
 
 # Most tool configuration lives in dedicated files (managed by the template):
-#   mypy   → mypy.ini
-#   pylint → .pylintrc
-#   isort  → .isort.cfg
+#   pyrefly → pyrefly.toml
+#   ruff    → ruff.toml
+#   isort   → .isort.cfg
 # Black is the exception: it only reads pyproject.toml, so its config
 # stays here and is project-owned.
 

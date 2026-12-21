@@ -41,13 +41,13 @@ def test_remote_ranges_are_used_only_when_enabled(monkeypatch: pytest.MonkeyPatc
     try:
         assert not is_datacenter_ip("203.0.113.7")  # default run is offline
         iprange.enable_remote()
-        hosting._provider_indexes.cache_clear()  # pylint: disable=protected-access
+        hosting._provider_indexes.cache_clear()
         hosting.datacenter_provider.cache_clear()
         is_datacenter_ip.cache_clear()
         assert is_datacenter_ip("203.0.113.7")  # now merged from the fetched list
     finally:  # reset module/cache state so other tests stay offline
-        iprange._remote["enabled"] = False  # pylint: disable=protected-access
-        hosting._provider_indexes.cache_clear()  # pylint: disable=protected-access
+        iprange._remote["enabled"] = False
+        hosting._provider_indexes.cache_clear()
         hosting.datacenter_provider.cache_clear()
         is_datacenter_ip.cache_clear()
 
@@ -77,7 +77,7 @@ def test_asn_for_ip_from_published_feed(
     )
     assert hosting.asn_for_ip("203.0.113.7") is None  # offline by default
     iprange.enable_remote()
-    hosting._asn_feed_indexes.cache_clear()  # pylint: disable=protected-access
+    hosting._asn_feed_indexes.cache_clear()
     hosting.asn_for_ip.cache_clear()
     assert hosting.asn_for_ip("203.0.113.7") == cr.asn  # type: ignore[attr-defined]
     assert hosting.asn_for_ip("8.8.8.8") is None

@@ -791,7 +791,7 @@ def _emit(text: str, output: Path | None) -> None:
         output.write_text(text, encoding="utf-8")
 
 
-def main(argv: Sequence[str] | None = None) -> int:  # pylint: disable=too-many-return-statements
+def main(argv: Sequence[str] | None = None) -> int:  # noqa: PLR0911
     raw = list(sys.argv[1:] if argv is None else argv)
     top, subcommands = _build_parser()
     if not raw or raw[0] not in subcommands:

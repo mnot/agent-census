@@ -4,6 +4,9 @@ Kept out of :mod:`html` so that module stays under the repo's per-file line
 limit; the network-table script lives in :mod:`_netscript` for the same reason.
 """
 
+# Embedded CSS/JS payloads: line length here is the payload's, not Python's.
+# ruff: noqa: E501
+
 CSS = """
 :root {
   color-scheme: light dark;

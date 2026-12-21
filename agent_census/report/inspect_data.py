@@ -191,7 +191,7 @@ def _trace_view(
         is_asset = _is_static(entry.path, _served_media(entry))
         ref = entry.referer
         ref_path = _referer_path(ref) if ref and ref != "-" else None
-        child = bool(not folded and is_asset and ref_path is not None and ref_path in cascade)
+        child = not folded and is_asset and ref_path is not None and ref_path in cascade
         ts = entry.timestamp
         origin = page_ts if child else base
         when = _rel_time(origin, ts) if (ts is not None and origin is not None) else "–"

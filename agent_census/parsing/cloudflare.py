@@ -4,8 +4,9 @@ Each line is one JSON object using Cloudflare's field names (``ClientIP``,
 ``ClientRequestMethod``, ``EdgeResponseStatus`` ...). We map the fields we use
 onto :class:`~agent_census.model.LogEntry`. ``ClientASN`` is carried through in
 ``extra`` so ASN-based detection works straight from the log -- no MaxMind, no
-range fetch. ``EdgeStartTimestamp`` is accepted as RFC3339 or a unix integer
-(seconds / millis / micros / nanos), since Logpush can emit either. The Web Bot
+range fetch. ``ClientSSLProtocol`` is carried the same way, for the TLS-version tag.
+``EdgeStartTimestamp`` is accepted as RFC3339 or a unix integer (seconds / millis /
+micros / nanos), since Logpush can emit either. The Web Bot
 Auth headers (``Signature-Input``, ``Signature``, ``Signature-Agent``) are read from
 the ``RequestHeaders`` custom field when the job logs them.
 
@@ -114,6 +115,9 @@ def _to_entry(record: Mapping[str, object], line_no: int) -> LogEntry:
     asn = _int(record.get("ClientASN"))
     if asn:  # the key contains "asn", so features read it as the AS number
         extra["ClientASN"] = str(asn)
+    protocol = _str(record.get("ClientSSLProtocol"))
+    if protocol:  # raw (``TLSv1.3``, ``none`` ...); tls.py normalises it
+        extra["ClientSSLProtocol"] = protocol
     extra.update(_web_bot_auth_headers(record))
     return LogEntry(
         line_no=line_no,

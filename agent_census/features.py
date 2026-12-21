@@ -24,6 +24,7 @@ from . import uas
 from .dataload import load_list, load_request_signatures, load_vuln_paths
 from .hostforms import bare_host, referer_host, site_key
 from .model import ClientFeatures, LogEntry
+from .tls import entry_tls_version
 from .wba import SIGNATURE_INPUT_HEADER, WbaClaim, build_claim, claim_problem
 
 # A client's signed requests are sampled sparsely (not all -- memory) to spot a
@@ -321,7 +322,7 @@ class FeatureAccumulator:  # pylint: disable=too-many-instance-attributes
     __slots__ = (
         "_disallowed_check", "count", "total_bytes", "status_counts", "count_404",
         "targets_404", "vuln_hits", "vuln_sample", "submit_hits", "traversal_hits", "evasion_hits",
-        "methods", "distinct_paths", "distinct_targets", "static_count", "fetched_robots",
+        "methods", "tls", "distinct_paths", "distinct_targets", "static_count", "fetched_robots",
         "user_agent", "as_org",
         "as_number", "first_seen",
         "last_seen", "_has_prev", "_prev_top", "breadth_changes",
@@ -397,6 +398,7 @@ class FeatureAccumulator:  # pylint: disable=too-many-instance-attributes
         self.targets_404: set[str] | None = None
         self.vuln_sample: list[str] | None = None
         self.methods: dict[str, int] | None = None
+        self.tls: dict[str, int] | None = None
         self.distinct_paths: set[str] | None = None
         self.distinct_targets: set[str] | None = None
         self._pending_pages: deque[tuple[float, str]] | None = None
@@ -428,6 +430,13 @@ class FeatureAccumulator:  # pylint: disable=too-many-instance-attributes
         problem = claim_problem(entry.extra)
         if problem is not None:
             self.wba_unusable[problem] = self.wba_unusable.get(problem, 0) + 1
+
+    def _count_tls(self, entry: LogEntry) -> None:
+        tls = entry_tls_version(entry.extra) if entry.extra else None
+        if tls is not None:
+            if self.tls is None:
+                self.tls = {}
+            self.tls[tls] = self.tls.get(tls, 0) + 1
 
     def add(self, entry: LogEntry) -> None:
         path = entry.path
@@ -496,6 +505,7 @@ class FeatureAccumulator:  # pylint: disable=too-many-instance-attributes
             if self.methods is None:
                 self.methods = {}
             self.methods[entry.method] = self.methods.get(entry.method, 0) + 1
+        self._count_tls(entry)
         if self.distinct_paths is None:
             self.distinct_paths = set()
         self.distinct_paths.add(path)
@@ -754,6 +764,7 @@ class FeatureAccumulator:  # pylint: disable=too-many-instance-attributes
             self.last_seen = other.last_seen
         self.status_counts = _merge_counts(self.status_counts, other.status_counts)
         self.methods = _merge_counts(self.methods, other.methods)
+        self.tls = _merge_counts(self.tls, other.tls)
         self.targets_404 = _merge_sets(self.targets_404, other.targets_404)
         self.distinct_paths = _merge_sets(self.distinct_paths, other.distinct_paths)
         self.distinct_targets = _merge_sets(self.distinct_targets, other.distinct_targets)
@@ -862,6 +873,7 @@ class FeatureAccumulator:  # pylint: disable=too-many-instance-attributes
             asset_coload_ratio=_ratio(self.pages_satisfied, self.pages_total),
             static_ratio=_ratio(self.static_count, self.count),
             page_count=self.pages_total,
+            tls_counts=dict(self.tls or {}),
             method_counts=dict(methods),
             get_ratio=_ratio(methods.get("GET", 0), self.count),
             head_ratio=_ratio(methods.get("HEAD", 0), self.count),

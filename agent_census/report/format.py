@@ -16,6 +16,7 @@ from ..model import (
     Kind,
     WbaStatus,
 )
+from ..tls import TLS_TAGS
 from ..wba import display_operator, format_stamp
 
 _KHTML_MARKER = "(khtml, like gecko)"
@@ -100,6 +101,7 @@ _TAG_ORDER = {
             "browser-ua",
             "generic-ua",
             "bot-ua",
+            *sorted(TLS_TAGS),
             "bursty",
             "steady",
             "metronomic",
@@ -297,8 +299,17 @@ def _egress_tag_help() -> dict[str, str]:
     }
 
 
+_TLS_HELP = "TLS version(s) the client negotiated, over the requests whose log line recorded one."
+
+
 def tag_title(tag: str) -> str:
-    """Hover / fallback description for a tag, or '' if none is known."""
+    """Hover / fallback description for a tag, or '' if none is known.
+
+    A TLS tag's real hover is the client's own mix (``tls.tls_mix``), which the
+    report supplies per row; this is the generic fallback.
+    """
+    if tag in TLS_TAGS:
+        return _TLS_HELP
     return _TAG_HELP.get(tag) or _egress_tag_help().get(tag, "")
 
 

@@ -27,6 +27,7 @@ from ..model import (
     WbaResult,
     WbaStatus,
 )
+from ..tls import TLS_TAGS, tls_mix, tls_tag
 from ..wba import key_failure_detail
 from .feed_reader import ua_is_feed_reader
 
@@ -127,6 +128,7 @@ OBSERVATIONAL_TAGS = (
         }
     )
     | CADENCE_TAGS
+    | TLS_TAGS
 )
 
 # Observational tags worth showing on a folded row -- all of them except
@@ -137,7 +139,11 @@ OBSERVATIONAL_TAGS = (
 # ``singleton`` is excluded outright instead: it's a volume claim ("made exactly one
 # request") that's false of the merged actor the moment >1 member is folded
 # together, regardless of whether every member individually satisfies it.
-OBSERVATIONAL_DISPLAY_TAGS = OBSERVATIONAL_TAGS - {"singleton"}
+#
+# The TLS tags are excluded too, for the opposite reason: members' tags would union
+# into contradictory poles (``tls-1.3`` beside ``tls-1.2``). A folded row instead
+# gets one TLS tag recomputed from its members' summed mix (``ActorGroup``).
+OBSERVATIONAL_DISPLAY_TAGS = OBSERVATIONAL_TAGS - {"singleton"} - TLS_TAGS
 
 # Browser fingerprint thresholds, shared with the relative-tag reference predicate
 # (``classify.relative.is_reference_browser``) so "what counts as browser-like" is
@@ -407,6 +413,13 @@ def _fingerprint_tags(features: ClientFeatures, aggregate: bool) -> dict[str, st
             # A self-declared bot we don't recognise -- but a feed reader names
             # itself a feed tool, not a generic bot, so it's never "bot-ua".
             tags["bot-ua"] = "User-Agent self-declares a bot, but not one we recognise"
+
+    # TLS versions negotiated: one tag for the mix, over the requests whose log
+    # line recorded a version. Suppressed on a display aggregate, where a mix of
+    # independent clients' stacks says nothing about any one of them.
+    tls = None if aggregate else tls_tag(features.tls_counts)
+    if tls is not None:
+        tags[tls] = tls_mix(features.tls_counts)
 
     return tags
 

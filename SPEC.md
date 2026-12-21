@@ -214,6 +214,22 @@ becomes the `spoofed_browser` no-cache tell (which counts even for a co-loading
 client). `lacks-cache` is one of the automation tells that rescue a below-
 threshold client into `automation` (§2.3).
 
+#### TLS version
+*Emits one of `tls-1.0` / `tls-1.1` / `tls-1.2` / `tls-1.3` (every logged request used
+that version), or `tls-mixed-<versions>` (e.g. `tls-mixed-1.2-1.3`; versions oldest
+first) when the client negotiated more than one.*
+Counted per request over the requests whose log line recorded the protocol (Apache
+`%{SSL_PROTOCOL}x`, Cloudflare Logpush `ClientSSLProtocol`); `none`, `unknown`, `-` and
+SSLv2/3 count as unlogged. A client with no logged version gets no tag. Any version
+seen counts toward "mixed", however small its share; the share is the hover text
+(`90% TLS 1.3, 10% TLS 1.2 by requests`), also the inspect evidence. Suppressed on
+display aggregates (§1.6), where a mix of independent clients' stacks describes none
+of them.
+*Bearing on classification:* none — tag only. Being observational (which slice of an
+actor's traffic a member carried), it is excluded from the actor-grouping key, and a
+folded row shows one TLS tag recomputed from its members' summed counts rather than
+the union of theirs.
+
 #### Headless engine
 *Emits `headless-browser`.*
 The UA names an automation/headless browser harness. A machine tell regardless of
@@ -497,8 +513,8 @@ and are **suppressed on display aggregates** (§1.6).
 
 A **display aggregate** is a single report row folding many independent clients (a
 privacy-relay or VPN egress cluster, keyed by network + UA past throwaway IPs). On
-such a row the per-client cadence tags (§1.1) and all site-relative tags (§1.5)
-are suppressed — interleaved arrivals and a union span are artifacts of folding,
+such a row the per-client cadence and TLS-version tags (§1.1) and all site-relative
+tags (§1.5) are suppressed — interleaved arrivals and a union span are artifacts of folding,
 not properties of one client. An aggregate is also never sampled into the
 reference-browser pool.
 
@@ -877,6 +893,7 @@ feature extractor.
 | `forged-referer` | [`shared.toml`](agent_census/data/tuning/shared.toml) `[fabricated_referer]` |
 | `impossible-referer` | [`shared.toml`](agent_census/data/tuning/shared.toml) `[impossible_referer]`; regime inferred via `[redirect_gate]` |
 | `singleton`, `no-user-agent`, `checked-robots` | — (feature) |
+| `tls-*` | — (feature: the logged protocol version; any version seen counts) |
 | `datacenter` | — (context: origin-network attribution) |
 | `asn-attributed`, `asn-associated`, `dns-*`, `ip-*` | — (verification, [`netverify.py`](agent_census/netverify.py) + `data/agents/`) |
 | `declares-known-bot`, `fetches-feeds`, `declares-app-client`, `user-triggered` | — (data) |

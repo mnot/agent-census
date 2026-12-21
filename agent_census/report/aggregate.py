@@ -11,6 +11,7 @@ from datetime import datetime
 from ..classify.tags import OBSERVATIONAL_DISPLAY_TAGS, OBSERVATIONAL_TAGS
 from ..model import ClientProfile, Kind
 from ..pipeline import OTHER_HOSTING, RESIDENTIAL_NETWORK, KindRollup
+from ..tls import TLS_TAGS, tls_tag
 
 
 # Kinds are grouped into clusters that band the report by what the traffic *is or
@@ -198,6 +199,15 @@ class ActorGroup:
         return org, number
 
     @property
+    def tls_counts(self) -> dict[str, int]:
+        """The members' TLS-version mixes, summed."""
+        merged: dict[str, int] = {}
+        for member in self.members:
+            for version, requests in member.features.tls_counts.items():
+                merged[version] = merged.get(version, 0) + requests
+        return merged
+
+    @property
     def observational_tags(self) -> frozenset[str]:
         """Observational tags to show on the folded row -- any member's, unioned.
 
@@ -209,6 +219,13 @@ class ActorGroup:
         tags: set[str] = set()
         for member in self.members:
             tags |= member.classification.tags & OBSERVATIONAL_DISPLAY_TAGS
+        # TLS is the exception: one tag for the whole fold, from the summed mix. A
+        # member that was suppressed as an aggregate carries no TLS tag, so don't
+        # synthesise one for a group made only of those.
+        if any(m.classification.tags & TLS_TAGS for m in self.members):
+            tls = tls_tag(self.tls_counts)
+            if tls is not None:
+                tags.add(tls)
         return frozenset(tags)
 
 

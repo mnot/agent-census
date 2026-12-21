@@ -9,10 +9,12 @@ external assets, no dependencies.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 
 from .. import __version__
 from ..model import ClientProfile, Kind
 from ..pipeline import AnalysisResult, KindRollup
+from ..tls import TLS_TAGS, tls_mix, tls_tag
 from ._assets import CSS, SCRIPT
 from ._htmlutil import esc as _esc
 from ._htmlutil import kind_badge as _kind_badge
@@ -214,12 +216,20 @@ def _page(title: str, content: str) -> str:
     )
 
 
-def _tags_html(tags: frozenset[str]) -> str:
+def _tls_titles(counts: Mapping[str, int]) -> dict[str, str]:
+    """Hover text for the row's TLS tag: the version mix behind it."""
+    tag = tls_tag(counts)
+    return {tag: tls_mix(counts)} if tag else {}
+
+
+def _tags_html(tags: frozenset[str], titles: Mapping[str, str] | None = None) -> str:
+    """The tag chips. ``titles`` overrides a tag's static hover text, for tags whose
+    explanation is per-row data (the TLS mix)."""
     if not tags:
         return '<span class="muted">–</span>'
     spans = []
     for tag in ordered_tags(tags):
-        description = tag_title(tag)
+        description = (titles or {}).get(tag) or tag_title(tag)
         title = f' title="{_esc(description)}"' if description else ""
         spans.append(f'<span class="{tag_class(tag)}"{title}>{_esc(tag)}</span>')
     return " ".join(spans)
@@ -477,7 +487,8 @@ def _client_row(
         f"<td class='num'>{profile.features.request_count:,}</td>"
         f"<td class='num'>{human_bytes(profile.features.total_bytes)}</td>"
         f"<td class='num'>{cls.confidence:.0%}</td>"
-        f"<td>{_tags_html(cls.tags)}</td><td class='reqpat'>{pattern}</td></tr>"
+        f"<td>{_tags_html(cls.tags, _tls_titles(profile.features.tls_counts))}</td>"
+        f"<td class='reqpat'>{pattern}</td></tr>"
     )
 
 
@@ -594,7 +605,7 @@ def _folded_tbody(
         f"<td class='num'>{profile.features.request_count:,}</td>"
         f"<td class='num'>{human_bytes(profile.features.total_bytes)}</td>"
         f"<td class='num'>{cls.confidence:.0%}</td>"
-        f"<td>{_tags_html(cls.tags)}</td>"
+        f"<td>{_tags_html(cls.tags, _tls_titles(profile.features.tls_counts))}</td>"
         f"<td class='reqpat'>{pattern}</td></tr>"
     )
     cf = flags or CountryFlags()
@@ -649,7 +660,8 @@ def _actor_tbody(
         )
         return f"<tbody>{row}</tbody>"
     cls = actor.lead.classification
-    tags = cls.tags | actor.observational_tags
+    # The lead's own TLS tag gives way to the one for the whole fold.
+    tags = (cls.tags - TLS_TAGS) | actor.observational_tags
     _, _, ua = client_id_parts(actor.lead)
     shared = actor.shared_asn
     spread = actor_spread(actor.distinct_ips, 0 if shared else actor.distinct_asns)
@@ -702,7 +714,8 @@ def _actor_tbody(
         f"<td class='num'>{actor.requests:,}</td>"
         f"<td class='num'>{human_bytes(actor.total_bytes)}</td>"
         f"<td class='num'>{cls.confidence:.0%}</td>"
-        f"<td>{_tags_html(tags)}</td><td class='reqpat'>{pattern}</td></tr>"
+        f"<td>{_tags_html(tags, _tls_titles(actor.tls_counts))}</td>"
+        f"<td class='reqpat'>{pattern}</td></tr>"
     )
     members = "".join(
         _member_tr(m, _flag_html(cf.for_member(m.client_id)), window, peak, slug)

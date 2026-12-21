@@ -199,6 +199,10 @@ class ClientFeatures:  # pylint: disable=too-many-instance-attributes
     static_ratio: float = 0.0  # static-asset requests / total
     page_count: int = 0  # HTML page responses (0 -> can't judge sub-resource loading)
 
+    # TLS versions negotiated (``"1.0"``..``"1.3"``) -> requests; empty when the log
+    # records none
+    tls_counts: dict[str, int] = field(default_factory=dict)
+
     # method mix
     method_counts: dict[str, int] = field(default_factory=dict)
     get_ratio: float = 0.0

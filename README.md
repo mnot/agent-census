@@ -287,3 +287,6 @@ preset, so add them to a custom `LogFormat` (quoted) -- they're worth it:
   sharpens feed-reader detection (an RSS/Atom type, not just a feed-shaped URL).
 - **X-Forwarded-For** (`"%{X-Forwarded-For}i"`) -- if you're behind a CDN or
   proxy, for `--identity forwarded`.
+- **TLS protocol** (`"%{SSL_PROTOCOL}x"`, mod_ssl; Cloudflare Logpush
+  `ClientSSLProtocol`) -- the `tls-*` tags, which show the TLS version(s) each client
+  negotiates; hover a tag for the mix by requests.

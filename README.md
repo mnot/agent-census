@@ -14,6 +14,9 @@ as a claim to weigh against behaviour and origin, not a fact to take on trust.
 
 [Here's a sample report](https://projects.mnot.net/agent-census/) generated from a real access log.
 
+The [interface contract](https://github.com/mnot/agent-census/blob/main/INTERFACE.md) sets out
+what the tool does and what you can rely on, including which hosts it contacts during an analysis.
+
 ## Install
 
 [pipx](https://pipx.pypa.io/stable/) is recommended:

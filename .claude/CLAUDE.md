@@ -28,6 +28,14 @@ the tuning that drives them, cross-linked to each knob. If you change that logic
 code and spec never drift. This is separate from -- and not gated by -- the
 data-only calibrate/audit rules above.
 
+## Keep INTERFACE.md in sync
+
+`INTERFACE.md` (repo root) is the interface contract: what a user can see and rely
+on, as clauses with stable IDs. If a change alters anything a user observes -- a
+command or option's behaviour, output, exit status, what the tool contacts or stores --
+update it in the same change, and show the diff to the user before committing. Where
+the code departs from what a clause says, file an issue rather than weakening the clause.
+
 ## Design rationale goes in issues, not files
 
 `SPEC.md` documents *current behaviour*; the *why* -- root-cause analyses,

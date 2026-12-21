@@ -26,6 +26,10 @@ predicates that tie them together, each cross-linked to the tuning knob that
 sets it. Read it before changing classification behaviour, and keep it in step
 with any change you make.
 
+[`INTERFACE.md`](INTERFACE.md) is the interface contract: what users and maintainers can
+see and rely on, in clauses with stable IDs. A change to something a user sees changes it
+in the same commit; cite clause IDs in issues and bug reports.
+
 ## Coding Conventions
 
 We use [isort](https://pypi.org/project/isort/) and [black](https://pypi.org/project/black/) for Python formatting, which can be run with `make tidy`.

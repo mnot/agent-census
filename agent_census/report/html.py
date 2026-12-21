@@ -14,7 +14,7 @@ from collections.abc import Mapping
 from .. import __version__
 from ..model import ClientProfile, Kind
 from ..pipeline import AnalysisResult, KindRollup
-from ..tls import TLS_TAGS, tls_mix, tls_tag
+from ..tls import tls_mix, tls_tag
 from ._assets import CSS, SCRIPT
 from ._htmlutil import esc as _esc
 from ._htmlutil import kind_badge as _kind_badge
@@ -660,8 +660,7 @@ def _actor_tbody(
         )
         return f"<tbody>{row}</tbody>"
     cls = actor.lead.classification
-    # The lead's own TLS tag gives way to the one for the whole fold.
-    tags = (cls.tags - TLS_TAGS) | actor.observational_tags
+    tags = actor.display_tags
     _, _, ua = client_id_parts(actor.lead)
     shared = actor.shared_asn
     spread = actor_spread(actor.distinct_ips, 0 if shared else actor.distinct_asns)

@@ -85,6 +85,7 @@ def tls_mix(counts: Mapping[str, int]) -> str:
     parts = []
     for version in ordered:
         pct = 100 * counts[version] / total
-        share = "<1%" if pct < 0.5 else f"{round(pct)}%"
+        whole = int(pct + 0.5)  # round() would send an exact .5 to the even neighbour
+        share = f"{whole}%" if whole else "<1%"
         parts.append(f"{share} TLS {version}")
     return f"{', '.join(parts)} by requests"

@@ -9,11 +9,14 @@ import pytest
 from agent_census.classify.tags import OBSERVATIONAL_DISPLAY_TAGS, derive_tag_evidence
 from agent_census.features import extract_features
 from agent_census.model import Classification, ClientFeatures, ClientId, ClientProfile, Kind
+from agent_census.parsing.apache import ApacheParser
 from agent_census.parsing import resolve
 from agent_census.pipeline import KindRollup
 from agent_census.report.aggregate import group_actors
 from agent_census.report.format import tag_title
 from agent_census.report.html import _kind_section as html_section
+from agent_census.report.inspect_data import _tags_view
+from agent_census.report.markdown import _kind_section as md_section
 from agent_census.tls import TLS_TAGS, entry_tls_version, normalise_tls, tls_mix, tls_tag
 
 from .factories import entry
@@ -67,6 +70,12 @@ def test_mix_sentence() -> None:
     assert tls_mix({"1.3": 1000, "1.2": 1}) == "100% TLS 1.3, <1% TLS 1.2 by requests"
     assert tls_mix({"1.2": 1, "1.3": 1}) == "50% TLS 1.3, 50% TLS 1.2 by requests"  # tie: newest first
     assert tls_mix({}) == ""
+
+
+def test_mix_half_percent_is_not_rounded_to_zero() -> None:
+    # exactly 0.5% -- round() would give the even neighbour, 0
+    assert tls_mix({"1.3": 199, "1.2": 1}) == "100% TLS 1.3, 1% TLS 1.2 by requests"
+    assert tls_mix({"1.3": 1000, "1.2": 1}).endswith("<1% TLS 1.2 by requests")
 
 
 def test_features_count_versions_and_ignore_unlogged() -> None:
@@ -172,3 +181,57 @@ def test_html_hover_shows_the_mix_on_client_and_folded_rows() -> None:
     # The summary row carries the fold's mix, and only that tag (member rows show none).
     assert 'title="80% TLS 1.3, 20% TLS 1.2 by requests">tls-mixed-1.2-1.3<' in folded
     assert ">tls-1.3<" not in folded and ">tls-1.2<" not in folded
+
+
+def test_apache_parser_yields_a_countable_version() -> None:
+    # The real %{SSL_PROTOCOL}x directive, not a hand-typed extra key.
+    fmt = '%h %t "%r" %>s %b "%{User-Agent}i" "%{SSL_PROTOCOL}x"'
+    lines = [
+        f'192.0.2.1 [10/Oct/2026:13:55:3{i} +0000] "GET /{i} HTTP/1.1" 200 1 "bot/1" "{v}"'
+        for i, v in enumerate(["TLSv1.3", "TLSv1.3", "TLSv1.2", "-"])
+    ]
+    entries = [o.entry for o in ApacheParser(fmt).parse_lines(iter(lines)) if o.entry]
+    assert extract_features(entries).tls_counts == {"1.3": 2, "1.2": 1}
+
+
+def test_markdown_folded_row_shows_one_tls_tag() -> None:
+    profiles = [_profile("1.1.1.1", {"1.3": 80}), _profile("2.2.2.2", {"1.2": 20})]
+    text = "\n".join(md_section(Kind.SCRAPER, profiles, _rollup(2, 100), top=5))
+    assert "tls-mixed-1.2-1.3" in text
+    assert "tls-1.3" not in text and "tls-1.2" not in text
+
+
+def test_html_cluster_row_hover_shows_its_merged_mix() -> None:
+    # A many-IP fold (member_ips) is one merged profile, rendered by _folded_tbody.
+    prof = ClientProfile(
+        client_id=ClientId(ip="Acme", user_agent=None),
+        entries=(),
+        features=ClientFeatures(request_count=100, tls_counts={"1.3": 70, "1.2": 30}),
+        classification=Classification(
+            primary=Kind.AI_CRAWLER,
+            confidence=0.6,
+            evidence=("ASN",),
+            tags=frozenset({"tls-mixed-1.2-1.3"}),
+        ),
+        member_ips=("5.188.0.1", "5.188.7.2"),
+        network="Acme",
+    )
+    html = html_section(Kind.AI_CRAWLER, [prof], _rollup(1, 100), top=5)
+    assert 'title="70% TLS 1.3, 30% TLS 1.2 by requests">tls-mixed-1.2-1.3<' in html
+
+
+def test_inspect_chip_hover_is_the_clients_mix() -> None:
+    prof = ClientProfile(
+        client_id=ClientId(ip="1.1.1.1", user_agent="bot/1"),
+        entries=(),
+        features=ClientFeatures(request_count=10, tls_counts={"1.3": 9, "1.2": 1}),
+        classification=Classification(
+            primary=Kind.SCRAPER,
+            confidence=0.7,
+            evidence=("x",),
+            tags=frozenset({"tls-mixed-1.2-1.3"}),
+            tag_evidence=(("tls-mixed-1.2-1.3", "90% TLS 1.3, 10% TLS 1.2 by requests"),),
+        ),
+    )
+    (view,) = _tags_view(prof)
+    assert 'title="90% TLS 1.3, 10% TLS 1.2 by requests"' in str(view["chip"])

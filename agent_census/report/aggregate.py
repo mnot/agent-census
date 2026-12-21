@@ -208,6 +208,14 @@ class ActorGroup:
         return merged
 
     @property
+    def display_tags(self) -> frozenset[str]:
+        """The tags for the folded row: the lead's, plus the members' observational ones.
+
+        The lead's own TLS tag gives way to the one for the whole fold.
+        """
+        return (self.lead.classification.tags - TLS_TAGS) | self.observational_tags
+
+    @property
     def observational_tags(self) -> frozenset[str]:
         """Observational tags to show on the folded row -- any member's, unioned.
 

@@ -29,6 +29,7 @@ from urllib.parse import urlsplit
 
 from ..features import _is_static, _referer_path, _served_media
 from ..model import ClientProfile, Kind
+from ..tls import TLS_TAGS
 from ._htmlutil import esc as _esc
 from ._htmlutil import kind_badge as _kind_badge
 from .aggregate import ActorGroup, by_kind, group_actors
@@ -47,9 +48,11 @@ from .format import (
 from .html import _EXPAND_LIMIT, tag_class
 
 
-def _tag_chip(tag: str) -> str:
-    """The report's tag chip as a self-contained fragment (colour from tag_class)."""
-    description = tag_title(tag)
+def _tag_chip(tag: str, title: str | None = None) -> str:
+    """The report's tag chip as a self-contained fragment (colour from tag_class).
+
+    ``title`` overrides the tag's static hover text, for per-client text (the TLS mix)."""
+    description = title or tag_title(tag)
     title = f' title="{_esc(description)}"' if description else ""
     return f'<span class="{tag_class(tag)}"{title}>{_esc(tag)}</span>'
 
@@ -70,7 +73,13 @@ def _signals_view(profile: ClientProfile) -> list[dict[str, object]]:
 def _tags_view(profile: ClientProfile) -> list[dict[str, object]]:
     cls = profile.classification
     evidence = dict(cls.tag_evidence)
-    return [{"chip": _tag_chip(tag), "why": evidence.get(tag)} for tag in ordered_tags(cls.tags)]
+    return [
+        {
+            "chip": _tag_chip(tag, evidence.get(tag) if tag in TLS_TAGS else None),
+            "why": evidence.get(tag),
+        }
+        for tag in ordered_tags(cls.tags)
+    ]
 
 
 def _compliance_view(profile: ClientProfile) -> dict[str, object] | None:

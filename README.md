@@ -115,9 +115,9 @@ them as a pair. Because the directory is named after the report:
   leaving earlier ones untouched.
 * **Several reports in one folder** don't collide — each has its own directory.
 
-Serve the report over HTTP (the in-page view fetches the data files); a report
-opened as a local file, or one built with `--no-inspect-data`, still copies a
-client's id on click, as before.
+Serve the report over HTTP (the in-page view fetches the data files); opened as a
+local file, a click reports that the data couldn't be loaded. A report built with
+`--no-inspect-data` copies the client's id on click instead.
 
 **Host header filtering**: `--vhost SUBSTRING` analyses only the lines served for a matching host:
 

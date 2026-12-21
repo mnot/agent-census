@@ -26,7 +26,7 @@ Clauses that hold for both are prefixed E.
 
 - **Actor group**: a report row that stands for several clients with the same User-Agent and tags, such as one operator's many addresses.
 - **AS**: the autonomous system an address belongs to, identified by a number and an organisation name.
-- **Cache**: fetched lists, DNS answers and keys kept between runs, under the user's cache directory (`~/.cache/agent-census`, or `$XDG_CACHE_HOME`).
+- **Cache**: fetched lists, DNS answers and keys kept between runs in a per-user cache directory.
 - **Client**: the unit that gets a verdict: all the log lines sharing one identity. By default the identity is the address plus the User-Agent, except that the addresses of a DNS-verified crawler are folded into one client.
 - **Confidence**: the strength of a kind verdict, shown as a percentage. It orders verdicts; it is not a probability.
 - **Declared identity**: the known crawler or agent a client names in its User-Agent.
@@ -41,7 +41,7 @@ Clauses that hold for both are prefixed E.
 - **Origin network**: where a client's address sits: a named hosting provider, a shared-egress network (a privacy relay or Tor), or a residential or unidentified network.
 - **Reference data**: the lists of agents, networks, User-Agent and path markers, and the numeric tuning, that ship with the tool.
 - **Report**: the output of `analyze`.
-- **Saved settings**: options the tool remembers between runs, kept in `~/.config/agent-census/config.json` (or under `$XDG_CONFIG_HOME`).
+- **Saved settings**: options the tool remembers between runs, kept in a per-user settings file.
 - **Saved site**: a named set of saved settings and log files for one web site, chosen with `--site`.
 - **Tag**: a descriptor of a client that sits alongside its kind rather than competing with it.
 - **Trace**: a sample of a client's requests, shown by `inspect`.

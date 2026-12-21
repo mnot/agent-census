@@ -47,7 +47,7 @@ class _Builder:
     """Mutable accumulator filled by directive setters, then frozen into an entry.
 
     The field list deliberately mirrors :class:`~agent_census.model.LogEntry`;
-    that overlap is the point, so the similarity check is silenced here.
+    that overlap is the point.
     """
 
     remote_host: str | None = None

@@ -3,7 +3,7 @@ the report (counts, row/column shares, the pinned "Other" fold-in) plus the
 ``data-netcol`` plumbing that lets a client row answer the network filter.
 
 Kept out of :mod:`html` for the same reason as :mod:`_assets` / :mod:`_netscript`
--- that module stays under the repo's per-file line limit.
+-- that module stays a manageable size.
 """
 
 from __future__ import annotations

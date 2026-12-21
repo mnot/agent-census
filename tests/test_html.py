@@ -128,11 +128,15 @@ def test_footprint_partial_only_when_clients_are_unlisted(tmp_path: Path) -> Non
     assert 'data-partial="1"' not in _ip_ua_report(tmp_path, lines, top=300)
 
 
-def test_grouped_actor_row_weighs_all_its_members(tmp_path: Path) -> None:
+def test_grouped_actor_is_counted_member_by_member(tmp_path: Path) -> None:
     # Three addresses sharing a User-Agent (and so tags) fold into one actor row.
+    # The row carries only the text its whole group shares; each member carries its
+    # own search text and requests, so the page can count just the members matching.
     lines = [_line(f"10.0.0.{i}", "same-agent") for i in range(3)]
     html = _ip_ua_report(tmp_path, lines, top=5)
-    assert ' data-clients="3" data-reqs="3"' in html
+    assert html.count("class='asum frow' data-extra=") == 1
+    members = re.findall(r"<tr class='amem' data-filter=\"([^\"]*)\"[^>]* data-reqs=\"1\">", html)
+    assert sorted(m.split()[0] for m in members) == ["10.0.0.0", "10.0.0.1", "10.0.0.2"]
     assert '<span class="footprint" data-clients="3" data-reqs="3">' in html
 
 

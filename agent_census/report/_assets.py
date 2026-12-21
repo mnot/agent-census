@@ -4,6 +4,8 @@ Kept out of :mod:`html` so that module stays a manageable size; the
 network-table script lives in :mod:`_netscript` for the same reason.
 """
 
+from ._footprint import FOOTPRINT_JS
+
 # Embedded CSS/JS payloads: line length here is the payload's, not Python's.
 # ruff: noqa: E501
 
@@ -721,27 +723,6 @@ function anyFilterOn(query) {
   return query.length > 0 || activeNet !== null || activeKind !== null;
 }
 
-function num(n) { return n.toLocaleString('en-US'); }
-function plural(n, noun) { return num(n) + ' ' + noun + (n === 1 ? '' : 's'); }
-// Rewrite a section's headline footprint from its surviving rows. Only the listed
-// (highest-volume) clients are searchable: with unlisted ones, the match is a floor.
-function setFootprint(sec, filtered) {
-  var fp = sec.querySelector('.footprint');
-  if (!fp) return;
-  if (fp.getAttribute('data-full') === null) fp.setAttribute('data-full', fp.textContent);
-  fp.removeAttribute('title');
-  if (!filtered) { fp.textContent = fp.getAttribute('data-full'); return; }
-  var rows = sec.querySelectorAll('tr.frow:not([style*="none"])'), c = 0, r = 0;
-  for (var i = 0; i < rows.length; i++) {
-    c += +rows[i].getAttribute('data-clients');
-    r += +rows[i].getAttribute('data-reqs');
-  }
-  fp.textContent = num(c) + ' of ' + plural(+fp.getAttribute('data-clients'), 'client') +
-    ' \\u00b7 ' + num(r) + ' of ' + plural(+fp.getAttribute('data-reqs'), 'request');
-  if (fp.hasAttribute('data-partial'))
-    fp.title = 'Only the clients listed below are searched; the rest of this kind are not counted.';
-}
-
 function applyFilters() {
   var input = document.querySelector('input.filter');
   var query = input ? input.value.trim().toLowerCase() : '';
@@ -758,10 +739,8 @@ function applyFilters() {
   // Toggle every client row across every kind against the text query AND the network.
   var rows = document.querySelectorAll('tr.frow');
   for (var i = 0; i < rows.length; i++) {
-    var hay = rows[i].getAttribute('data-filter') || '';
-    var textok = query === '' || hay.indexOf(query) !== -1;
-    var netok = activeNet === null || rowInNet(rows[i], activeNet);
-    rows[i].style.display = (textok && netok) ? '' : 'none';
+    rows[i]._m = rowMatch(rows[i], query);
+    rows[i].style.display = rows[i]._m.c ? '' : 'none';
   }
   // Kind isolation: when a kind is picked, hide every other kind section outright.
   // Otherwise (and within the shown kind) collapse a section or an emptied "Show
@@ -1000,4 +979,4 @@ markScrollables();
     t = setTimeout(function () { markScrollables(); syncFilterbarHeight(); }, 150);
   }, false);
 })();
-""".strip()
+""".strip() + "\n" + FOOTPRINT_JS

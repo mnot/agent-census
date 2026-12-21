@@ -525,6 +525,7 @@ def _member_tr(
     window: _Window = None,
     peak: int | None = None,
     slug: str = "",
+    net_col: dict[str, int] | None = None,
 ) -> str:
     """A collapsed member as a real table row: IP/AS in Client, its own req/bytes,
     and -- on the shared axis -- its own request-pattern sparkline. With a ``slug``
@@ -534,8 +535,23 @@ def _member_tr(
     asn = as_display(profile.features.as_org, profile.features.as_number)
     asn_html = f" <span class='cid-as'>{_esc(asn)}</span>" if asn != "–" else ""
     target = _id_target(profile.client_id.ip, slug, "Click to copy this id for: inspect --client")
+    # net_col is given only for filterable rows: the member then carries its own search
+    # text, network and requests, so the page can count just the members that match.
+    attrs = ""
+    if net_col is not None:
+        text = " ".join(
+            (
+                profile.client_id.ip,
+                profile.client_id.user_agent or "",
+                profile.features.as_org or "",
+            )
+        ).lower()
+        attrs = (
+            f' data-filter="{_esc(text)}"{_netcol_attr([profile], net_col)}'
+            f' data-reqs="{profile.features.request_count}"'
+        )
     return (
-        f"<tr class='amem'><td class='cid copy' {target}>"
+        f"<tr class='amem'{attrs}><td class='cid copy' {target}>"
         f"{flag}<span class='mono'>{_esc(prefix)}</span>{asn_html}</td>"
         f"<td class='num'>{profile.features.request_count:,}</td>"
         f"<td class='num'>{human_bytes(profile.features.total_bytes)}</td>"
@@ -689,21 +705,10 @@ def _actor_tbody(
     lead_ip = actor.lead.client_id.ip
     row_attrs = "class='asum'"
     if filterable:
-        haystack = " ".join(
-            (
-                *(
-                    f"{m.client_id.ip} {m.client_id.user_agent or ''} {m.features.as_org or ''}"
-                    for m in actor.members
-                ),
-                identity or "",
-                *ordered_tags(tags),  # the tags shown in the Tags column
-            )
-        ).lower()
-        row_attrs = (
-            f"class='asum frow' data-filter=\"{_esc(haystack)}\""
-            f"{_netcol_attr(list(actor.members), net_col)}"
-            f"{_weight_attr(len(actor.members), actor.requests)}"
-        )
+        # Text shared by the whole group (a member's own text is on its row, below);
+        # data-extra marks the row for the page script as a group to count by member.
+        shared_text = " ".join((identity or "", *ordered_tags(tags))).lower()
+        row_attrs = f"class='asum frow' data-extra=\"{_esc(shared_text)}\""
     raw = full_ua(actor.lead)
     ua_title = f' title="{_esc(raw)}"' if raw else ""
     toggle = _disclosure(f"Show {count(len(actor.members), 'grouped client')}")
@@ -725,7 +730,14 @@ def _actor_tbody(
         f"<td class='reqpat'>{pattern}</td></tr>"
     )
     members = "".join(
-        _member_tr(m, _flag_html(cf.for_member(m.client_id)), window, peak, slug)
+        _member_tr(
+            m,
+            _flag_html(cf.for_member(m.client_id)),
+            window,
+            peak,
+            slug,
+            net_col if filterable else None,
+        )
         for m in actor.members
     )
     return f"<tbody class='actor'>{summary}{members}</tbody>"

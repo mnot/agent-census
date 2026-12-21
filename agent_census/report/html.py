@@ -748,7 +748,7 @@ def _kind_section(
     # Only the highest-volume actors are rendered (and so searchable); rollup.clients
     # is the exact total. While a text/network filter is on, the page script rewrites
     # the footprint to "matched of total", from the rows' data-clients / data-reqs.
-    represented = sum(len(a.members) for a in actors[:_EXPAND_LIMIT])
+    represented = sum(len(a.members) for a in actors[: max(top, _EXPAND_LIMIT)])
     remaining = rollup.clients - represented
     partial = ' data-partial="1"' if remaining > 0 else ""
     footprint = (

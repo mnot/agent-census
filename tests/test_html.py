@@ -109,6 +109,33 @@ def test_kind_section_disclosure_and_filter(tmp_path: Path) -> None:
     assert 'data-partial="1"' not in html  # every client is listed, so counts are exact
 
 
+def _ip_ua_report(tmp_path: Path, lines: list[str], top: int) -> str:
+    log = tmp_path / "weights.log"
+    log.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    parser = resolve("apache", {"format": PRESETS["combined"]})
+    result = pipeline.analyze(log, parser, identity.get_strategy("ip_ua"))
+    return render_report_html(result, source="x", top=top)
+
+
+def _line(ip: str, ua: str) -> str:
+    return f'{ip} - - [10/Oct/2023:12:00:00 +0000] "GET / HTTP/1.1" 200 10 "-" "{ua}"'
+
+
+def test_footprint_partial_only_when_clients_are_unlisted(tmp_path: Path) -> None:
+    # 250 one-off clients: past the 200-actor cap only if --top doesn't lift it.
+    lines = [_line(f"10.0.{i // 200}.{i % 200}", f"agent-{i}") for i in range(250)]
+    assert 'data-partial="1"' in _ip_ua_report(tmp_path, lines, top=5)
+    assert 'data-partial="1"' not in _ip_ua_report(tmp_path, lines, top=300)
+
+
+def test_grouped_actor_row_weighs_all_its_members(tmp_path: Path) -> None:
+    # Three addresses sharing a User-Agent (and so tags) fold into one actor row.
+    lines = [_line(f"10.0.0.{i}", "same-agent") for i in range(3)]
+    html = _ip_ua_report(tmp_path, lines, top=5)
+    assert ' data-clients="3" data-reqs="3"' in html
+    assert '<span class="footprint" data-clients="3" data-reqs="3">' in html
+
+
 def test_report_html_escapes_user_agent() -> None:
     # Inject a script payload via the UA; it must be escaped, not rendered.
     payload = "<script>alert(1)</script>"

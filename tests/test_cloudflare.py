@@ -83,6 +83,50 @@ def test_deeply_nested_json_is_skipped_not_raised() -> None:
     assert out.entry is None and out.skip_reason and "deeply" in out.skip_reason
 
 
+def test_out_of_range_integers_are_missing_not_fatal() -> None:
+    # A hostile line can carry integers beyond 64 bits; they must read as
+    # missing instead of aborting the run with OverflowError later.
+    huge = 10**400
+    out = _parse(
+        {
+            "ClientIP": "1.2.3.4",
+            "ClientRequestURI": "/",
+            "EdgeStartTimestamp": huge,
+            "EdgeResponseBytes": huge,
+            "EdgeResponseStatus": huge,
+            "ClientASN": huge,
+        }
+    )
+    entry = out.entry
+    assert entry is not None
+    assert entry.timestamp is None
+    assert entry.bytes_sent is None
+    assert entry.status is None
+    assert "ClientASN" not in entry.extra
+
+
+def test_one_huge_bytes_value_does_not_poison_the_mean() -> None:
+    out = _parse(
+        {
+            "ClientIP": "1.2.3.4",
+            "ClientRequestURI": "/",
+            "EdgeResponseBytes": 10**4000,
+            "EdgeStartTimestamp": 1500,
+        }
+    )
+    assert out.entry is not None and out.entry.bytes_sent is None
+    acc = FeatureAccumulator()
+    acc.add(out.entry)
+    feats = acc.finalize()
+    assert feats.mean_bytes == 0.0
+
+
+def test_largest_64_bit_nanosecond_timestamp_is_kept() -> None:
+    out = _parse({"ClientIP": "1.2.3.4", "EdgeStartTimestamp": (1 << 63) - 1})
+    assert out.entry is not None
+    assert out.entry.timestamp is not None and out.entry.timestamp.year == 2262
+
+
 def test_missing_fields_default_safely() -> None:
     out = _parse({"EdgeStartTimestamp": "2026-06-21T01:50:50Z"})  # no IP, no request
     entry = out.entry

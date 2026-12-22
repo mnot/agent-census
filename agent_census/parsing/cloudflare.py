@@ -42,8 +42,18 @@ def _str(value: object) -> str | None:
     return _clean(value) if isinstance(value, str) else None
 
 
+# Integers outside the signed 64-bit range are treated as missing: a hostile
+# line can carry an arbitrarily large JSON integer, and a later int-to-float
+# conversion (means, timestamp scaling) would raise OverflowError and abort the
+# whole run.
+_INT_MIN = -(1 << 63)
+_INT_MAX = (1 << 63) - 1
+
+
 def _int(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
+    if isinstance(value, int) and not isinstance(value, bool) and _INT_MIN <= value <= _INT_MAX:
+        return value
+    return None
 
 
 def _parse_timestamp(value: object) -> datetime | None:
@@ -57,13 +67,13 @@ def _parse_timestamp(value: object) -> datetime | None:
     seconds = _int(value)
     if seconds is None or seconds <= 0:
         return None
-    if seconds > 1e17:  # nanoseconds
-        seconds = int(seconds / 1e9)
-    elif seconds > 1e14:  # microseconds
-        seconds = int(seconds / 1e6)
-    elif seconds > 1e11:  # milliseconds
-        seconds = int(seconds / 1e3)
     try:
+        if seconds > 1e17:  # nanoseconds
+            seconds = int(seconds / 1e9)
+        elif seconds > 1e14:  # microseconds
+            seconds = int(seconds / 1e6)
+        elif seconds > 1e11:  # milliseconds
+            seconds = int(seconds / 1e3)
         return datetime.fromtimestamp(seconds, tz=timezone.utc)
     except (ValueError, OSError, OverflowError):
         return None

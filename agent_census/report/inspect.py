@@ -35,6 +35,11 @@ from .format import (
 ROLLUP_MIN_CLIENTS = 5
 
 
+def normalize_kind(kind: str) -> str:
+    """Accept both report labels and command-line spellings of a kind."""
+    return kind.strip().lower().replace(" ", "_").replace("-", "_")
+
+
 def select_profiles(
     result: AnalysisResult,
     *,
@@ -66,7 +71,7 @@ def select_profiles(
     """
     profiles = list(result.profiles)
     if kind is not None:
-        want = kind.strip().lower().replace(" ", "_").replace("-", "_")
+        want = normalize_kind(kind)
         profiles = [p for p in profiles if p.classification.primary.value == want]
     if network is not None:
         needle = network.lower()
@@ -370,7 +375,7 @@ _IDENTITY_KINDS = {"browser", "spoofed_browser", "impersonator", "app"}
 
 
 def _kind_columns(kind: str) -> list[_Col]:
-    want = kind.strip().lower().replace(" ", "_").replace("-", "_")
+    want = normalize_kind(kind)
     if want == "vuln_scanner":
         return _VULN_COLS
     if want == "feed_reader":

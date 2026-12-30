@@ -33,6 +33,7 @@ from .maxmind import (
     open_asn_db,
     open_country_db,
 )
+from .model import Kind
 from .netverify import BotVerifier
 from .parsing import available, resolve
 from .parsing.apache import PRESETS
@@ -48,6 +49,7 @@ from .report import (
     select_profiles,
 )
 from .report.aggregate import KIND_CLUSTERS
+from .report.inspect import normalize_kind
 from .report.inspect_data import write_inspect_bundle
 from .robots import from_file, from_network
 from .robots.parser import RobotsRules
@@ -520,7 +522,13 @@ def _build_parser() -> tuple[argparse.ArgumentParser, dict[str, argparse.Argumen
     inspect_sel.add_argument(
         "--client", metavar="ID", help="match clients by IP or display substring"
     )
-    inspect_sel.add_argument("--kind", metavar="KIND", help="inspect all clients of this kind")
+    inspect_sel.add_argument(
+        "--kind",
+        metavar="KIND",
+        type=normalize_kind,
+        choices=[kind.value for kind in Kind],
+        help="inspect all clients of this kind",
+    )
     inspect_sel.add_argument(
         "--actor",
         metavar="ID",

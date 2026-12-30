@@ -103,6 +103,25 @@ def test_vhost_flag_filters_and_reports(tmp_path: Path) -> None:
     assert "2 parsed" in both.read_text(encoding="utf-8")
 
 
+def test_inspect_rejects_unknown_kind_before_reading_logs(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(["inspect", str(tmp_path / "missing.log"), *OFFLINE, "--kind", "browzer"])
+    assert exc.value.code == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert "browzer" in captured.err
+    assert "browser" in captured.err and "search_engine" in captured.err
+
+
+@pytest.mark.parametrize("kind", ["search engine", "Search-Engine", "search_engine"])
+def test_inspect_accepts_kind_spellings(kind: str) -> None:
+    _, commands = _build_parser()
+    args = commands["inspect"].parse_intermixed_args([LOG, "--kind", kind])
+    assert args.kind == "search_engine"
+
+
 def test_inspect_by_kind(tmp_path: Path) -> None:
     out = tmp_path / "i.md"
     rc = main(

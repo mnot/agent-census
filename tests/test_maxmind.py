@@ -227,6 +227,11 @@ def test_discover_rejects_non_directory(tmp_path: Path) -> None:
         discover_mm_dir(missing)
 
 
+def test_discovery_skips_a_corrupt_database(tmp_path: Path) -> None:
+    (tmp_path / "broken.mmdb").write_bytes(b"bogus")
+    assert discover_mm_dir(tmp_path) == DiscoveredDbs()
+
+
 def _mm_args(**kw: object) -> SimpleNamespace:
     base = {"mm_asn_db": None, "mm_country_db": None, "mm_db_dir": None}
     base.update(kw)

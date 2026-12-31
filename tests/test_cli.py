@@ -18,6 +18,18 @@ ROBOTS = str(DATA / "robots.txt")
 OFFLINE = ("--no-verify-bots", "--no-fetch-ranges")
 
 
+@pytest.mark.parametrize("flag", ["--mm-asn-db", "--mm-country-db"])
+def test_invalid_maxmind_database_is_a_config_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], flag: str
+) -> None:
+    db = tmp_path / "invalid.mmdb"
+    db.write_bytes(b"bogus")
+    assert main(["analyze", LOG, *OFFLINE, "--no-persist", flag, str(db)]) == 2
+    err = capsys.readouterr().err
+    assert f"error: could not open MaxMind database {db}" in err
+    assert "Traceback" not in err
+
+
 def test_analyze_defaults_to_html(tmp_path: Path) -> None:
     out = tmp_path / "report.html"
     rc = main(["analyze", LOG, *OFFLINE, "-o", str(out)])

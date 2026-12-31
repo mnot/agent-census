@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import maxminddb
+from maxminddb.errors import InvalidDatabaseError
 
 from .errors import ConfigError
 
@@ -112,7 +113,7 @@ def _open(path: Path) -> tuple[maxminddb.Reader, int | None]:
     """Open a MaxMind database and read its build time, raising ``ConfigError`` on failure."""
     try:
         reader = maxminddb.open_database(str(path))
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, InvalidDatabaseError) as exc:
         raise ConfigError(f"could not open MaxMind database {path}: {exc}") from exc
     try:
         build_epoch = reader.metadata().build_epoch
@@ -153,7 +154,7 @@ def _db_type(path: Path) -> str | None:
     """A database's ``database_type`` metadata string, or ``None`` if it won't open."""
     try:
         reader = maxminddb.open_database(str(path))
-    except (OSError, ValueError):
+    except (OSError, ValueError, InvalidDatabaseError):
         return None
     try:
         return reader.metadata().database_type
